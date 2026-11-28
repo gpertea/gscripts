@@ -436,6 +436,13 @@ remote_display="$(ensure_remote_target)"
 [[ "$remote_display" =~ ^[1-9][0-9]*$ ]] || die "invalid remote display: $remote_display"
 desktop_title="$(set_remote_desktop_title)"
 
+viewer_extra_args=()
+integration="${VNC_WINDOWS_INTEGRATION:-$HOME/work/win-config/vnc-viewer/integration.sh}"
+if [[ -f "$integration" ]]; then
+  source "$integration"
+  vnc_windows_prepare_viewer
+fi
+
 ## Reuse an existing viewer for this exact remote desktop. TigerVNC 1.13.1
 ## can indefinitely lock pointer ownership when an old shared viewer remains
 ## connected with a button held, so silently opening duplicates is unsafe.
@@ -489,4 +496,4 @@ fi
 flock -u 9
 exec 9>&-
 cygstart "$VNC_VIEWER" -passwd "$VNC_PASSWORD" -NoJpeg \
-  -ShortcutModifiers=Ctrl,Alt "${direct_host}:${viewer_port}"
+  -ShortcutModifiers=Ctrl,Alt "${viewer_extra_args[@]}" "${direct_host}:${viewer_port}"

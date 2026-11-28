@@ -486,6 +486,18 @@ using `:1`, additional displays, and named sessions can coexist. A retained
 tunnel reuses the port recorded in its live SSH process arguments. The former
 `16500 + display` default is no longer used.
 
+The optional Windows integration hook at
+`~/work/win-config/vnc-viewer/integration.sh` configures mapped file drag for
+gglin, gvlin, gxlin, and gylin after the remote display is resolved. It starts
+a per-display Linux XDND helper and a separate SSH metadata tunnel, then passes
+`MappedFileDropConfig` to the existing viewer executable. Other hosts are
+unchanged; missing hooks preserve the original behavior. Setup failure warns
+and opens VNC without file drag. Set `VNC_FILE_DROP=0` to skip setup, or
+`VNC_WINDOWS_INTEGRATION` to select another hook. Close an existing mapped
+viewer before reopening with the feature disabled. See
+[win-config/vnc-viewer](https://github.com/gpertea/win-config/tree/main/vnc-viewer)
+for deployment, mapping ownership, automount behavior, and rollback.
+
 `VNC_LOCAL_PORT` remains an optional fixed-port request. An occupied explicit
 port fails with a diagnostic; automatic allocation retries up to five times
 if another process claims a selected port before SSH binds it. Authentication
