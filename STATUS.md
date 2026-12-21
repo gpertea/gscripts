@@ -1,9 +1,13 @@
 # Project status
 
-Updated: 2026-11-27. Paths are relative to the gscripts repository.
-These records cover Codex-wrapper maintenance, dbPg, and Linux VNC viewers.
-Wrapper verification below remains dated 2026-11-05; no wrapper code changed
-in the dbPg round.
+Updated 2026-12-21. Paths are relative to the gscripts repository.
+
+## Browser selection
+
+- `cody` and `claudy` preserve explicit browser pins and let the installed
+  lin-browser-use manager resolve the local display using the machine default.
+- Environment and account tests pass. The embedded CLI resume probe times out
+  on both the previous revision and this revision with Codex 0.179.0.
 
 ## dbPg utility
 
