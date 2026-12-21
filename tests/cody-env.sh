@@ -32,7 +32,7 @@ DISPLAY=:42.0 TERM=xterm-256color COLORTERM=rxvt-xpm NO_COLOR=1 \
 grep -Fxq 'args=<--yolo><--no-daemon><first>' "$CODY_TEST_LOG"
 grep -Fxq 'DISPLAY=:42.0' "$CODY_TEST_LOG"
 grep -Fxq "XAUTHORITY=$fixture/home/.Xauthority" "$CODY_TEST_LOG"
-grep -Fxq 'LIN_BROWSER_USE_AUTH_DISPLAY=:42' "$CODY_TEST_LOG"
+grep -Fxq 'LIN_BROWSER_USE_AUTH_DISPLAY=' "$CODY_TEST_LOG"
 grep -Fxq "DBUS_SESSION_BUS_ADDRESS=unix:path=$fixture/runtime/bus" "$CODY_TEST_LOG"
 for field in TERM=xterm-256color COLORTERM=rxvt-xpm NO_COLOR=1 FORCE_COLOR= CLICOLOR_FORCE=; do
   grep -Fxq "$field" "$CODY_TEST_LOG"

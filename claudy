@@ -13,10 +13,9 @@ if [[ $HOSTNAME == compute-* || $HOSTNAME == transfer-* ]]; then
 fi
 export PATH="$HOME/.local/bin:$PATH"
 
-## pass the local X display to browser tooling; no display server is involved
+## leave DISPLAY and explicit browser pins intact for the browser manager
 if [[ "$(uname -s)" == Linux && "${DISPLAY:-}" =~ ^:([0-9]+)(\.[0-9]+)?$ ]]; then
   export XAUTHORITY="${XAUTHORITY:-$HOME/.Xauthority}"
-  export LIN_BROWSER_USE_AUTH_DISPLAY=":${BASH_REMATCH[1]}"
 fi
 
 claude_version() {

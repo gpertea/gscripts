@@ -119,12 +119,11 @@ if [[ $HOSTNAME == compute-* || $HOSTNAME == transfer-* ]]; then
   fi
 fi
 
-## direct sessions inherit their terminal display; supply browser-tool defaults only
+## leave DISPLAY and explicit browser pins intact for the browser manager
 if $is_linux && [[ "${DISPLAY:-}" =~ ^:([0-9]+)(\.[0-9]+)?$ ]]; then
   export XAUTHORITY="${XAUTHORITY:-$HOME/.Xauthority}"
   export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
   export DBUS_SESSION_BUS_ADDRESS="${DBUS_SESSION_BUS_ADDRESS:-unix:path=${XDG_RUNTIME_DIR}/bus}"
-  export LIN_BROWSER_USE_AUTH_DISPLAY="${LIN_BROWSER_USE_AUTH_DISPLAY:-:${BASH_REMATCH[1]}}"
 fi
 
 confirm() {
