@@ -175,6 +175,34 @@ external model calls. It verifies actual embedded new/resume/fork and in-session
 
 Project records: [STATUS.md](STATUS.md) and [docs/DEVLOG.md](docs/DEVLOG.md).
 
+## Paste text into a running TigerVNC desktop
+
+`vnc-send` reads UTF-8 from stdin and uses the SSH alias for the remote
+desktop. A bare host selects display `:1`. No server restart is needed.
+
+```bash
+vnc-send --status gxlin:1
+printf '%s' 'Inspect the last build.' | vnc-send gxlin
+vnc-send --copy gxlin:1 < prompt.txt
+```
+
+Default paste sends no Enter. It joins lines and tabs with spaces, strips
+outer whitespace and temporarily replaces the X11 clipboard. The previous
+clipboard contents are lost. Use `--copy` for multiline text or code that
+must retain formatting. This leaves the text on CLIPBOARD for manual paste.
+
+Use `--window ID` with the ID from `--status` to reject a focus change.
+Only `--submit` sends Return, after the focused X client requests the text.
+This can execute a command. Delivery cannot confirm which field or terminal
+pane received the text. Check the destination before retrying a failed paste.
+
+Keep `vnc-send-x11.py` beside `vnc-send` in the checkout. The remote host
+requires Python 3, python3-xlib, XTEST and X-Resource. Copy mode also uses
+xclip. Input is limited to 128 KiB. Run `bash tests/vnc-send.sh` for offline
+tests. To install the [Windows Codex skill](skills/vnc-send/SKILL.md), copy
+`skills/vnc-send` into the Codex skills directory. Its PowerShell 7 adapter
+uses MSYS2 UCRT64 and `~/gscripts/vnc-send`.
+
 ## Named VNC sessions
 
 This repository owns the generic VNC session layer. Any Linux host can manage

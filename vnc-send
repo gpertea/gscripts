@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+  cat <<'HELP'
+Usage: vnc-send [--copy | --submit | --status] [--window ID] HOST[:N]
+Read UTF-8 text from stdin. HOST defaults to display :1.
+Default: paste into the focused application without pressing Enter.
+  --copy       Leave the original text on CLIPBOARD without sending keys
+  --submit     Paste, then press Return after the target requests the text
+  --status     Show the focused X window ID, class and paste shortcut
+  --window ID  Require this focused window ID (decimal or 0x hex)
+Paste and submit join lines with spaces to prevent accidental execution.
+They temporarily own CLIPBOARD, replacing its contents. Use --copy to
+preserve multiple lines for manual paste. Requires Python 3 and python3-xlib
+on the remote host, plus xclip for --copy.
+HELP
+}
+
+die() { echo "vnc-send: $*" >&2; exit 2; }
+mode=paste
+window=0
+while [[ ${1:-} == -* ]]; do
+  case "$1" in
+    -h|--help) usage; exit 0 ;;
+    --copy|--submit|--status)
+      [[ $mode == paste ]] || die "choose one mode"
+      mode=${1#--} ;;
+    --window)
+      [[ ${2:-} =~ ^([1-9][0-9]{0,9}|0x[0-9a-fA-F]{1,8})$ ]] && (( $2 > 0 )) ||
+        die "invalid window ID"
+      window=$2; shift ;;
+    *) die "unknown option: $1" ;;
+  esac
+  shift
+done
+[[ $# == 1 ]] || { usage >&2; exit 2; }
+[[ $1 =~ ^([a-zA-Z0-9][a-zA-Z0-9_.-]*)(:([1-9][0-9]{0,4}))?$ ]] ||
+  die "expected SSH alias or alias:display"
+host=${BASH_REMATCH[1]}
+display=${BASH_REMATCH[3]:-1}
+[[ $mode != copy || $window == 0 ]] || die "--copy does not target a window"
+
+# Send only the fixed Python program as a shell argument. The payload stays
+# on stdin, including quotes, shell syntax and non-ASCII characters.
+dir=$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")
+program=$(<"$dir/vnc-send-x11.py")
+quote="'"
+escaped="'\\''"
+program=${program//"$quote"/"$escaped"}
+printf '%s:%s ' "$host" "$display" >&2
+exec ssh -T -o BatchMode=yes -o ConnectTimeout=8 "$host" \
+  "DISPLAY=:$display python3 -c '$program' $mode $window"
