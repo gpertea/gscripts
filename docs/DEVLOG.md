@@ -2,6 +2,12 @@
 
 Newest round first. Paths are relative to the gscripts repository root.
 
+## 2026-12-23  VNC Send skill ownership
+
+Commit 0264bb3 removes the duplicate skill. Codex Kit maintains the skill
+and its Windows adapter at b423de2. The installed junction passed a read-only
+status check. The sender remains here and its offline tests passed.
+
 ## 2026-12-23  Text delivery to a focused VNC application
 
 Implementation 65e3a55 adds `vnc-send` and the Windows Codex skill.

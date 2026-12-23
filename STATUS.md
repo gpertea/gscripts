@@ -18,7 +18,7 @@ in the dbPg round.
 ## Current state
 
 - [vnc-send](README.md#paste-text-into-a-running-tigervnc-desktop) and the
-  [Codex skill](skills/vnc-send/SKILL.md) deliver text to a focused X11
+  [Codex Kit skill](https://github.com/gpertea/codex-kit/tree/main/skills/vnc-send) deliver text to a focused X11
   application over SSH (65e3a55). Default paste joins lines and sends no
   Return. Use `--copy` to preserve multiline text or `--submit` for explicit
   submission. Verified with a graphical text field and URxvt on TigerVNC.
