@@ -199,9 +199,10 @@ pane received the text. Check the destination before retrying a failed paste.
 Keep `vnc-send-x11.py` beside `vnc-send` in the checkout. The remote host
 requires Python 3, python3-xlib, XTEST and X-Resource. Copy mode also uses
 xclip. Input is limited to 128 KiB. Run `bash tests/vnc-send.sh` for offline
-tests. To install the [Windows Codex skill](skills/vnc-send/SKILL.md), copy
-`skills/vnc-send` into the Codex skills directory. Its PowerShell 7 adapter
-uses MSYS2 UCRT64 and `~/gscripts/vnc-send`.
+tests. [Codex Kit](https://github.com/gpertea/codex-kit/tree/main/skills/vnc-send)
+maintains the Codex skill and its PowerShell 7 adapter. On Windows, link
+the installed skill directory to the checkout with a directory junction.
+The adapter uses MSYS2 UCRT64 and `~/gscripts/vnc-send`.
 
 ## Named VNC sessions
 

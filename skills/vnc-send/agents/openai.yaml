@@ -1,4 +1,0 @@
-interface:
-  display_name: "VNC Send"
-  short_description: "Paste text into a focused Linux VNC window"
-  default_prompt: "Use $vnc-send to paste the approved prompt into gxlin:1 without Enter."
