@@ -21,6 +21,14 @@ text field and URxvt, multiline clipboard copy and stale window rejection.
 The installed PowerShell adapter passed the terminal test. Return handling
 was tested only with simulated input. The skill passed `quick_validate.py`.
 
+## 2026-12-21  Machine browser preferences
+
+Implementation 3e9f24b leaves browser selection to lin-browser-use unless
+the caller exports `LIN_BROWSER_USE_AUTH_DISPLAY`. Both wrappers passed
+Bash syntax checks. The cody environment test and 11 account tests passed.
+With Codex 0.179.0, the local embedded fixture timed out at the in-session
+resume write probe on both the previous revision and the updated wrapper.
+
 ## 2026-11-27  Flameshot shortcut in the JWM fallback
 
 Implementation: d6a10b4. The fallback binds Super+Shift+4 to `flameshot-vnc gui`.

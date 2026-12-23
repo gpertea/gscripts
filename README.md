@@ -56,8 +56,8 @@ pass through without adding `--no-daemon`.
 
 The CLI inherits the caller's working directory, `CODEX_HOME`, and environment.
 Explicit directory options retain native Codex behavior. On Linux numeric displays
-such as `:1` or `:2.0`, the wrapper sets `LIN_BROWSER_USE_AUTH_DISPLAY` to that
-display and supplies missing Xauthority/runtime-bus defaults for browser tools.
+such as `:1` or `:2.0`, the browser manager uses the machine preference for that
+display. The wrapper preserves `LIN_BROWSER_USE_AUTH_DISPLAY` and supplies missing Xauthority/runtime-bus defaults for browser tools.
 It preserves terminal color settings and explicit browser-display, Xauthority,
 and D-Bus choices.
 With no local display, it creates no desktop setup. Independent embedded processes
@@ -675,7 +675,8 @@ installing it with `https://claude.ai/install.sh` when missing. On JHPCE
 compute and transfer nodes it loads the node module (for npm/npx MCP servers)
 and then puts `~/.local/bin` first on PATH, because that module ships an old
 claude that cannot be upgraded in place. There is no display server; with a
-local numeric `DISPLAY` it only exports `LIN_BROWSER_USE_AUTH_DISPLAY`.
+local numeric `DISPLAY` it supplies missing Xauthority and leaves browser selection
+to the manager. Explicit `LIN_BROWSER_USE_AUTH_DISPLAY` pins take precedence.
 
 Launches compare the installed version with the `latest` release channel
 (five-second timeout) and run `claude update` without asking when it is
