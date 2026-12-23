@@ -2,6 +2,19 @@
 
 Newest round first. Paths are relative to the gscripts repository root.
 
+## 2026-12-23  Text delivery to a focused VNC application
+
+Implementation 65e3a55 adds `vnc-send` and the Windows Codex skill.
+The sender validates the target display and can pin the focused X window.
+Paste uses a temporary X11 selection. Submission requires an explicit mode,
+a text request from the target client and a final focus check.
+
+`bash tests/vnc-send.sh` passed with simulated SSH and X11. Live tests on
+a TigerVNC desktop verified exact UTF-8 delivery without Return to a Tk
+text field and URxvt, multiline clipboard copy and stale window rejection.
+The installed PowerShell adapter passed the terminal test. Return handling
+was tested only with simulated input. The skill passed `quick_validate.py`.
+
 ## 2026-11-27  Flameshot shortcut in the JWM fallback
 
 Implementation: d6a10b4. The fallback binds Super+Shift+4 to `flameshot-vnc gui`.

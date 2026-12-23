@@ -1,7 +1,7 @@
 # Project status
 
-Updated: 2026-11-27. Paths are relative to the gscripts repository.
-These records cover Codex-wrapper maintenance, dbPg, and Linux VNC viewers.
+Updated: 2026-12-23. Paths are relative to the gscripts repository.
+These records cover Codex-wrapper maintenance, dbPg, and VNC tools.
 Wrapper verification below remains dated 2026-11-05; no wrapper code changed
 in the dbPg round.
 
@@ -16,6 +16,12 @@ in the dbPg round.
 - Usage: [docs/dbPg.md](docs/dbPg.md). No pending helper implementation work.
 
 ## Current state
+
+- [vnc-send](README.md#paste-text-into-a-running-tigervnc-desktop) and the
+  [Codex skill](skills/vnc-send/SKILL.md) deliver text to a focused X11
+  application over SSH (65e3a55). Default paste joins lines and sends no
+  Return. Use `--copy` to preserve multiline text or `--submit` for explicit
+  submission. Verified with a graphical text field and URxvt on TigerVNC.
 
 - The fallback `jwm-vnc-session.xml` binds Super+Shift+4 to
   `flameshot-vnc gui` (d6a10b4). The shortcut opened Flameshot in an isolated X
