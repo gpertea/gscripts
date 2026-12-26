@@ -20,7 +20,7 @@ usage() {
   printf '%s\n' \
     "Usage:" \
     "  vnc-lan [--auto|--direct|--tunnel] [--force-restart] SSH_HOST[:DISPLAY|:NAME]" \
-    "  vnc-HOST [--direct|--tunnel] [DISPLAY|NAME]" \
+    "  vnc-HOST [--direct|--tunnel] [DISPLAY|USER[:DISPLAY]|:NAME]" \
     "  vnc-HOST-USER [--direct|--tunnel] [DISPLAY|NAME]" \
     "  vnc-lan -l|--list SSH_HOST" \
     "  vnc-lan --status SSH_HOST[:DISPLAY|:NAME]" \

@@ -37,7 +37,7 @@ printf '%s\n' "${0##*/}" "$@" > "$VNC_USER_FIXTURE/actual"
 MOCK
   chmod +x "$fixture/$helper"
 done
-for alias in vnc-srv16 vnc-srv16-umango vnc-lab-server-umango vnc-srv16-; do
+for alias in vnc-gylin vnc-srv16 vnc-srv16-umango vnc-lab-server-umango vnc-srv16-; do
   ln -s vnc-host "$fixture/$alias"
 done
 
@@ -88,15 +88,37 @@ for client_os in linux-gnu msys cygwin darwin; do
   expect_route "$client_os" "$helper"$'\n'"$user_transport"$'\numango@srv16:self' \
     env VNC_HOST_ALIAS=umango@srv16 "$fixture/vnc-host"
   expect_route "$client_os" "$helper"$'\n'"$host_transport"$'\nsrv16:1' \
-    "$fixture/vnc-srv16"
+    "$fixture/vnc-srv16" 1
+  expect_route "$client_os" "$helper"$'\n'"$user_transport"$'\nbob@gylin:self' \
+    "$fixture/vnc-gylin" bob
+  expect_route "$client_os" "$helper"$'\n'"$user_transport"$'\nbob@gylin:2' \
+    env VNC_HOST_ALIAS=gylin "$fixture/vnc-host" bob:2
+  expect_route "$client_os" "$helper"$'\n'"$host_transport"$'\ngylin:browser' \
+    "$fixture/vnc-gylin" :browser
+  expect_route "$client_os" "$helper"$'\n--list\numango@srv16:self' \
+    "$fixture/vnc-srv16" --list umango
+  expect_route "$client_os" "$helper"$'\n--stop\n--force\nbob@gylin:2' \
+    "$fixture/vnc-gylin" --stop --force bob:2
   expect_route "$client_os" "$helper"$'\n'"$host_transport"$'\nlab-server' \
     "$fixture/vnc-host" lab-server
   expect_route "$client_os" "$helper"$'\n'"$host_transport"$'\nlab-server:1' \
-    env VNC_HOST_ALIAS=lab-server "$fixture/vnc-srv16-umango"
+    env VNC_HOST_ALIAS=lab-server "$fixture/vnc-srv16-umango" 1
   expect_route "$client_os" "$helper"$'\n'"$host_transport"$'\nvnc-host:1' \
-    env VNC_HOST_ALIAS=vnc-host "$fixture/vnc-host"
+    env VNC_HOST_ALIAS=vnc-host "$fixture/vnc-host" 1
 done
 printf '%s\n' 'PASS: user aliases, explicit targets, actions and transports on Linux/macOS/MSYS2/Cygwin'
+
+for client_os in linux-gnu msys; do
+  OSTYPE="$client_os" "$fixture/vnc-gylin" > "$fixture/help"
+  OSTYPE="$client_os" VNC_HOST_ALIAS=gylin "$fixture/vnc-host" -h > "$fixture/wrapper"
+  cmp "$fixture/help" "$fixture/wrapper"
+  grep -Fq 'vnc-gylin USER:2' "$fixture/help"
+  if grep -Eq 'vnc-host|vnc-HOST' "$fixture/help"; then exit 1; fi
+done
+for bad in bob:0 bob: bob:2:3 bob@other 'bob smith' 0; do
+  if "$fixture/vnc-gylin" "$bad" 2>/dev/null; then exit 1; fi
+done
+printf '%s\n' 'PASS: host-specific help and malformed account targets'
 
 if "$fixture/vnc-srv16-" > "$fixture/stdout" 2> "$fixture/stderr"; then
   echo 'FAIL: empty alias username accepted' >&2
@@ -114,6 +136,8 @@ for client_os in linux-gnu darwin msys; do
   esac
   user_transport=--tunnel
   [[ "$client_os" != darwin ]] || user_transport=--auto
+  expect_route "$client_os" "$helper"$'\n--status\numango@srv16:3' \
+    "$fixture/vnc-srv16" --status umango
   expect_route "$client_os" "$helper"$'\n'"$user_transport"$'\numango@srv16:3' \
     "$fixture/vnc-srv16-umango"
   expect_route "$client_os" "$helper"$'\n'"$user_transport"$'\numango@srv16:self' \

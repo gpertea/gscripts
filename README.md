@@ -320,14 +320,15 @@ host installs these tools.
 
 To replace copied wrappers with one maintained implementation, link
 `vnc-HOST` to `vnc-host` on Linux and Windows, or to `vnc-lan` on macOS.
-All use the shared host-alias parser and default to display `:1`. Linux defaults
-to an SSH tunnel; macOS selects an available direct route before falling back
-to SSH forwarding; Windows retains the legacy direct-LAN default.
+Linux and Windows host aliases show help with no arguments. Use `1` to open
+display `:1`. Linux defaults to an SSH tunnel. Windows defaults to direct LAN
+for the default account. macOS retains its no-argument display `:1` and
+automatic route selection.
 
 ```bash
 mv ~/bin/vnc-srv16 ~/bin/vnc-srv16.legacy
 ln -s ~/gscripts/vnc-host ~/bin/vnc-srv16
-vnc-srv16
+vnc-srv16 1
 vnc-srv16 2
 vnc-srv16 --direct 2
 ```
@@ -585,6 +586,29 @@ on Linux. Small host wrappers can set
 `VNC_HOST_ALIAS` or override the default with `VNC_HOST_DEFAULT_TRANSPORT`.
 Explicit `--direct` or `--tunnel` arguments always take precedence.
 
+### Selecting an SSH account with a host alias
+
+The alias supplies the host. On Linux and Windows, running a host-only alias
+without arguments prints its help without opening a connection. Options go
+before the target.
+
+```bash
+vnc-gylin                 # show help for gylin
+vnc-gylin 1               # default SSH account, display :1
+vnc-gylin bob             # discover or allocate a desktop as bob
+vnc-gylin bob:2           # exact display :2 as bob
+vnc-gylin --list bob      # active desktops owned by bob
+vnc-gylin --status bob:2  # inspect without starting a desktop
+vnc-srv16 umango          # discover or allocate a desktop as umango
+vnc-srv16 umango:3        # exact display :3 as umango
+vnc-gylin :browser        # named session for the default SSH account
+```
+
+A bare word now selects an SSH user. Prefix a session name with `:` to
+keep using the default account. For a named session under another account,
+use `vnc-host bob@gylin:browser`. Numeric targets `2` and `:2` are equivalent.
+An explicit display in use by another account is refused.
+
 An alias `vnc-HOST-USER` selects an explicit SSH account. The last
 hyphen-separated token is the username; earlier tokens form the hostname.
 With no explicit display/session argument, user-specific connections list
@@ -608,7 +632,7 @@ vnc-host alice@srv16          # same default without an alias
 
 Keep the updated viewer helpers beside `vnc-host` on each client. Remote
 accounts need `~/bin/vnc-session` and their own VNC password/configuration.
-Host-only aliases retain their existing platform defaults and display `:1`.
+Account-specific aliases retain their no-argument desktop selection.
 For a literal hyphenated SSH hostname, use `vnc-host lab-server` or set
 `VNC_HOST_ALIAS=lab-server` in a small wrapper. Explicit `user@host` targets
 also support usernames that contain hyphens.

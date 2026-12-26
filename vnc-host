@@ -16,26 +16,73 @@ force_stop=""
 action=""
 user_default="false"
 
-usage() {
-  printf '%s\n' \
-    "Usage:" \
-    "  vnc-host [--direct|--tunnel] [--force-restart] HOST[:DISPLAY|:NAME]" \
-    "  vnc-HOST [--direct|--tunnel] [--force-restart] [DISPLAY|NAME]" \
-    "  vnc-HOST-USER [--direct|--tunnel] [--force-restart] [DISPLAY|NAME]" \
-    "  vnc-host -l|--list HOST" \
-    "  vnc-HOST -l|--list" \
-    "  vnc-HOST --status [DISPLAY|NAME]" \
-    "  vnc-HOST --stop [--force] [DISPLAY|NAME]" \
-    "Host-only default: ${default_transport}, display :1; user-specific default: ${user_default_transport}, first owned session" \
-    "The final alias token is USER; use vnc-host HOST for a literal hyphenated hostname." \
-    "VNC_HOST_ALIAS and VNC_HOST_DEFAULT_TRANSPORT override alias and transport defaults."
-  [[ "$default_transport" != --auto ]] || printf '%s\n' 'macOS --auto (default): direct LAN, direct tailnet, then SSH tunnel.'
-}
-
 die() {
   printf 'error: %s\n' "$*" >&2
   exit 1
 }
+
+host=""
+command_name="$program"
+if [[ "$program" != vnc-host || -n "${VNC_HOST_ALIAS:-}" ]]; then
+  host="${VNC_HOST_ALIAS:-${program#vnc-}}"
+  [[ -n "$host" && ( -n "${VNC_HOST_ALIAS:-}" || "$host" != "$program" ) ]] || die "cannot derive host from $program"
+  if [[ -z "${VNC_HOST_ALIAS:-}" && "$host" == *-* ]]; then
+    ## the final token selects the account; earlier hyphens belong to the host
+    remote_user="${host##*-}"
+    host="${host%-*}"
+    [[ "$host" =~ ^[A-Za-z0-9][A-Za-z0-9_.-]*$ &&
+       "$remote_user" =~ ^[A-Za-z0-9_][A-Za-z0-9_.]*$ ]] || die "invalid host/user alias: $program"
+    host="${remote_user}@${host}"
+  fi
+  if [[ "$program" == vnc-host ]]; then
+    command_name="vnc-${host##*@}"
+    [[ "$host" != *@* ]] || command_name+="-${host%%@*}"
+  fi
+fi
+
+usage() {
+  local target route="$transport" list_arg=""
+  if [[ -z "$host" ]]; then
+    target="[USER@]HOST[:DISPLAY|:NAME]"
+    list_arg=" [USER@]HOST"
+  elif [[ "$host" == *@* ]]; then
+    target="[DISPLAY|NAME]"
+    [[ -n "$transport_explicit" ]] || route="$user_default_transport"
+  else
+    target="DISPLAY | USER[:DISPLAY] | :NAME"
+    list_arg=" [USER]"
+  fi
+  cat <<EOF
+Usage:
+  $command_name [--direct|--tunnel] [--force-restart] $target
+  $command_name -l|--list$list_arg
+  $command_name --status $target
+  $command_name --stop [--force] $target
+  $command_name -h|--help
+EOF
+  if [[ -n "$host" && "$host" != *@* ]]; then
+    cat <<EOF
+
+  $command_name 1          Open display :1 on $host ($route)
+  $command_name USER       Select USER's desktop (${VNC_HOST_DEFAULT_TRANSPORT:-$user_default_transport})
+  $command_name USER:2     Open display :2 as USER
+  $command_name :browser   Open the named session browser on $host
+
+With no target, --status and --stop refer to display :1.
+EOF
+  elif [[ -n "$host" ]]; then
+    echo "Account: $host ($route). Omit the display to select a desktop."
+  else
+    echo "Default: display :1 ($route). USER@HOST selects a desktop ($user_default_transport)."
+  fi
+  echo "Automatic selection: lowest running display, then lowest stopped, then a free display."
+  [[ "$default_transport" != --auto ]] || echo "--auto tries LAN, tailnet, then SSH."
+}
+
+if [[ $# == 0 && -n "$host" && "$host" != *@* && "$default_transport" != --auto ]]; then
+  usage
+  exit 0
+fi
 
 while [[ "${1:-}" == -* ]]; do
   case "$1" in
@@ -50,7 +97,7 @@ while [[ "${1:-}" == -* ]]; do
   shift
 done
 
-if [[ "$program" == "vnc-host" && -z "${VNC_HOST_ALIAS:-}" ]]; then
+if [[ -z "$host" ]]; then
   [[ $# -eq 1 ]] || { usage >&2; exit 1; }
   target="$1"
   if [[ "$target" == *@* && "$target" != *:* ]]; then
@@ -58,23 +105,20 @@ if [[ "$program" == "vnc-host" && -z "${VNC_HOST_ALIAS:-}" ]]; then
     target="${target}:self"
   fi
 else
-  host="${VNC_HOST_ALIAS:-${program#vnc-}}"
-  [[ -n "$host" && ( -n "${VNC_HOST_ALIAS:-}" || "$host" != "$program" ) ]] || die "cannot derive host from $program"
-  if [[ -z "${VNC_HOST_ALIAS:-}" && "$host" == *-* ]]; then
-    ## the final token selects the account; earlier hyphens belong to the host
-    remote_user="${host##*-}"
-    host="${host%-*}"
-    [[ "$host" =~ ^[A-Za-z0-9][A-Za-z0-9_.-]*$ &&
-       "$remote_user" =~ ^[A-Za-z0-9_][A-Za-z0-9_.]*$ ]] || die "invalid host/user alias: $program"
-    host="${remote_user}@${host}"
-  fi
   [[ $# -le 1 ]] || { usage >&2; exit 1; }
-  default_suffix=1
+  suffix="${1-1}"
   if [[ "$host" == *@* ]]; then
-    default_suffix=self
-    [[ $# -ne 0 ]] || user_default="true"
+    if [[ $# == 0 ]]; then
+      user_default=true
+      suffix=self
+    fi
+  elif [[ "$suffix" =~ ^([A-Za-z_][A-Za-z0-9_.-]*)(:([1-9][0-9]*))?$ ]]; then
+    host="${BASH_REMATCH[1]}@$host"
+    suffix="${BASH_REMATCH[3]:-self}"
+    [[ "$suffix" != self ]] || user_default=true
+  elif [[ ! "$suffix" =~ ^:?[1-9][0-9]*$ && ! "$suffix" =~ ^:[A-Za-z][A-Za-z0-9_.-]*$ ]]; then
+    die "expected a display, USER, USER:DISPLAY, or :NAME (see $command_name --help)"
   fi
-  suffix="${1:-$default_suffix}"
   suffix="${suffix#:}"
   target="${host}:${suffix}"
 fi
