@@ -2,6 +2,16 @@
 
 Newest round first. Paths are relative to the gscripts repository root.
 
+## 2026-12-25  SSH account selection in VNC host aliases
+
+Implementation `1bf403b` adds positional account selection to `vnc-host`.
+Host-only aliases derive their help from the symlink or `VNC_HOST_ALIAS`.
+Account-specific aliases retain automatic desktop selection.
+
+`tests/vnc-host-user.sh` and `tests/vnc-host-cli.sh` passed under MSYS2 and
+Linux. Read-only checks from Windows resolved `bob` and `bob:2` on gylin
+to display `:2` and `umango` on srv16 to `:3`.
+
 ## 2026-12-23  VNC Send skill ownership
 
 Commit 0264bb3 removes the duplicate skill. Codex Kit maintains the skill

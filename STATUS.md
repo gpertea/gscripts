@@ -1,6 +1,6 @@
 # Project status
 
-Updated: 2026-12-23. Paths are relative to the gscripts repository.
+Updated: 2026-12-25. Paths are relative to the gscripts repository.
 
 ## Browser selection
 
@@ -20,6 +20,11 @@ Updated: 2026-12-23. Paths are relative to the gscripts repository.
 - Usage: [docs/dbPg.md](docs/dbPg.md). No pending helper implementation work.
 
 ## Current state
+
+- [VNC host aliases](README.md#selecting-an-ssh-account-with-a-host-alias)
+  accept `USER` and `USER:DISPLAY` (1bf403b). Linux and Windows host-only
+  aliases show help without arguments. Use `1` for the default account's
+  display `:1` and `:NAME` for a named desktop.
 
 - [vnc-send](README.md#paste-text-into-a-running-tigervnc-desktop) and the
   [Codex Kit skill](https://github.com/gpertea/codex-kit/tree/main/skills/vnc-send) deliver text to a focused X11
